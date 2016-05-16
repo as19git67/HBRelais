@@ -1,6 +1,6 @@
 {
   "name": "hbrelais",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "scripts": {
     "start": "node ./bin/www"
@@ -13,6 +13,7 @@
     "hbs": "~3.1.0",
     "morgan": "~1.6.1",
     "nconf": "^0.8.4",
+    "node-mcp23017": "0.0.2",
     "serve-favicon": "~2.3.0"
   }
 }
