@@ -8,6 +8,15 @@ var mcp = new MCP23017({
 });
 
 mcp.pinMode(0, mcp.OUTPUT);
+var s = false;
+setInterval(function() {
+if (s) {
 mcp.digitalWrite(0, mcp.LOW);
+s = false;
+} else {
+mcp.digitalWrite(0, mcp.HIGH);
+s= true;
+}
+}, 1000);
 }
 
