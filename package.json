@@ -6,14 +6,15 @@
     "start": "node ./bin/www"
   },
   "dependencies": {
-    "body-parser": "~1.13.2",
-    "cookie-parser": "~1.3.5",
+    "body-parser": "~1.15.1",
+    "cookie-parser": "~1.4.3",
     "debug": "~2.2.0",
     "express": "~4.13.1",
-    "hbs": "~3.1.0",
-    "morgan": "~1.6.1",
+    "hbs": "~4.0.0",
+    "morgan": "~1.7.0",
     "nconf": "^0.8.4",
-    "node-mcp23017": "0.0.2",
+    "i2c": "https://github.com/polaris/node-i2c.git",
+    "node-mcp23017": "https://github.com/as19git67/node-mcp23017.git",
     "serve-favicon": "~2.3.0"
   }
 }
