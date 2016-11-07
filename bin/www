@@ -7,7 +7,8 @@
 var app = require('../app');
 var debug = require('debug')('hbrelais:server');
 var http = require('http');
-var relais = require('../relais');
+var nconf = require('nconf');
+var Relais = require('../relais');
 
 /**
  * Get port from environment and store in Express.
@@ -16,7 +17,8 @@ var relais = require('../relais');
 var port = normalizePort(process.env.PORT || '3011');
 app.set('port', port);
 
-relais.init();
+var deviceConfig = nconf.get('deviceConfig');
+
 
 /**
  * Create HTTP server.
