@@ -1,0 +1,23 @@
+# copy to /etc/systemd/system
+# systemctl enable hbrelais
+# systemctl start hbrelais
+[Unit]
+Description=Hausbus Relais Module Service
+Wants=network.target
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/node /home/anton/hbrelais/bin/www
+WorkingDirectory=/home/anton/hbrelais
+Restart=on-failure
+#Restart=always
+#StandardOutput=/var/log/hbrelais.log
+#StandardError=/var/log/hbrelais.log
+SyslogIdentifier=hbrelais
+User=anton
+Group=anton
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target
+
