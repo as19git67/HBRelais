@@ -13,9 +13,10 @@ module.exports = CharacteristicSerialNumber = Characteristic.extend({
         }
     },
     {
+        Name: 'Characteristic.SerialNumber',
         displayName: 'Serial Number',
         UUID: '00000030-0000-1000-8000-0026BB765291'    // use HomeKit UUID
     }
 );
 
-Characteristics.register('Characteristic.SerialNumber', CharacteristicSerialNumber);
+Characteristics.register(CharacteristicSerialNumber.Name, CharacteristicSerialNumber);

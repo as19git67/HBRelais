@@ -17,9 +17,10 @@ module.exports = CharacteristicFrostProtectionThresholdTemperature = Characteris
         }
     },
     {
+        Name: 'Characteristic.FrostProtectionThresholdTemperature',
         displayName: 'Frost Protection Treshold Temperature',
         UUID: 'ECEB8DA5-76C6-487E-9503-684EF4B205B1'
     }
 );
 
-Characteristics.register('Characteristic.FrostProtectionThresholdTemperature', CharacteristicFrostProtectionThresholdTemperature);
+Characteristics.register(CharacteristicFrostProtectionThresholdTemperature.Name, CharacteristicFrostProtectionThresholdTemperature);

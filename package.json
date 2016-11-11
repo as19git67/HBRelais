@@ -11,13 +11,16 @@
     "debug": "~2.2.0",
     "express": "~4.13.1",
     "hbs": "~4.0.0",
-    "morgan": "~1.7.0",
     "moment": "^2.13.0",
+    "morgan": "~1.7.0",
     "nconf": "^0.8.4",
+    "serve-favicon": "~2.3.0",
     "suncalc": "^1.7.0",
     "underscore": "~1.8.3",
+    "uuid": "^2.0.3"
+  },
+  "xx": {
     "i2c": "https://github.com/polaris/node-i2c.git",
-    "node-mcp23017": "https://github.com/as19git67/node-mcp23017.git",
-    "serve-favicon": "~2.3.0"
+    "node-mcp23017": "https://github.com/as19git67/node-mcp23017.git"
   }
 }

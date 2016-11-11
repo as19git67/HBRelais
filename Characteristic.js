@@ -1,5 +1,5 @@
 var _ = require('underscore');
-
+var iid = require('./iid');
 
 function Characteristic() {
 }
@@ -46,12 +46,40 @@ _.extend(Characteristic.prototype, {
         }
     },
 
+    getValue: function (callback) {
+        // no one is listening to the 'get' event, so just return the cached value
+        if (callback) {
+            callback(null, this.value);
+        }
+    },
+
+    setValue: function (newValue, callback) {
+        if (newValue === undefined || newValue === null) {
+            newValue = this.getDefaultValue();
+        }
+        // no one is listening to the 'set' event, so just assign the value blindly
+        var oldValue = this.value;
+        this.value = newValue;
+        if (callback) callback();
+
+        // if (oldValue !== newValue)
+        //     this.emit('change', { oldValue:oldValue, newValue:newValue, context:context });
+
+        return this; // for chaining
+    },
+
     getUnitForDisplay: function () {
         var unit = '';
         if (this.props.unit) {
             unit = this.props.unit.displayName;
         }
         return unit;
+    },
+
+    _assignID: function (accessoryUuid, serviceUUID) {
+
+        // generate our IID based on our UUID
+        this.iid = iid.getIID(accessoryUuid, serviceUUID, this.constructor.UUID);
     }
 
 
@@ -59,6 +87,7 @@ _.extend(Characteristic.prototype, {
 
     // Known HomeKit formats
     Formats: {
+        ALARMS: 'alarms',   // HB specific: array of UUIDs of iids from referenced services (used for alarms)
         BOOL: 'bool',
         INT: 'int',
         FLOAT: 'float',

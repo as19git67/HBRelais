@@ -17,9 +17,10 @@ module.exports = CharacteristicTotalMoveTime = Characteristic.extend({
         }
     },
     {
+        Name: 'Characteristic.TotalMoveTime',
         displayName: 'Total Move Time', // move window covering until fully closed
         UUID: '0BBA25E3-E1CB-4A48-9D59-C1A4139B4EAB'
     }
 );
 
-Characteristics.register('Characteristic.TotalMoveTime', CharacteristicTotalMoveTime);
+Characteristics.register(CharacteristicTotalMoveTime.Name, CharacteristicTotalMoveTime);

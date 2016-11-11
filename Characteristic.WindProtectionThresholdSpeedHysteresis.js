@@ -17,9 +17,10 @@ module.exports = CharacteristicWindProtectionThresholdSpeedHysteresis = Characte
         }
     },
     {
+        Name: 'Characteristic.WindProtectionThresholdSpeedHysteresis',
         displayName: 'Hysteresis of Wind Protection Threshold Speed',
         UUID: '970AB84C-F06B-4304-856F-75B10B25B07C'
     }
 );
 
-Characteristics.register('Characteristic.WindProtectionThresholdSpeedHysteresis', CharacteristicWindProtectionThresholdSpeedHysteresis);
+Characteristics.register(CharacteristicWindProtectionThresholdSpeedHysteresis.Name, CharacteristicWindProtectionThresholdSpeedHysteresis);

@@ -12,9 +12,9 @@
     {{#each configuredServices as |srvObj srvIdx|}}
         <div class="panel panel-default">
 
-            <div class="panel-heading hb-service-name">Service {{service}}
+            <div class="panel-heading hb-service-name">Service {{displayName}}
 
-                {{#if readOnly}}
+                {{#if readonly}}
                     <input class="btn" name='del_{{service}}' type='submit' value='delete' disabled='disabled'
                            data-transition='fade' data-theme='c'>
                 {{else}}
@@ -25,19 +25,35 @@
             {{#each characteristics}}
                 <div class="form-group">
                     {{#if unit}}
-                        <label for="{{name}}" class="col-sm-5 control-label">{{displayName}} ({{unit}}):</label>
+                        <label for="{{name}}" class="col-sm-4 control-label">{{displayName}} ({{unit}}):</label>
                     {{else}}
-                        <label for="{{name}}" class="col-sm-5 control-label">{{displayName}}:</label>
+                        <label for="{{name}}" class="col-sm-4 control-label">{{displayName}}:</label>
                     {{/if}}
-                    <div class="col-sm-7">
+                    <div class="col-sm-5">
                         {{#if readOnly}}
-                            <input type="text" class="form-control" name="{{srvObj.iid}}_{{characteristic}}"
+                            <input type="text" class="form-control" name="{{iid}}"
                                    placeholder="{{displayName}}"
                                    value="{{value}}">
                         {{else}}
-                            <input type="text" class="form-control" name="{{srvObj.iid}}_{{characteristic}}"
+                            <input type="text" class="form-control" name="{{iid}}"
                                    placeholder="{{displayName}}"
                                    value="{{value}}">
+                        {{/if}}
+                    </div>
+                    <div class="col-sm-3">
+                        {{#if lookupList}}
+                            <div class="form-group">
+                                <select name="ddl_{{iid}}">
+                                    {{#each lookupList}}
+                                        <option value="{{iid}}">{{displayName}}</option>
+                                    {{/each}}
+                                </select>
+                                <input id='btAdd_{{iid}}'
+                                       name='btAdd_{{iid}}' class="btn" type='submit'
+                                       value='add'
+                                       data-transition='fade'
+                                       data-theme='c'>
+                            </div>
                         {{/if}}
                     </div>
                 </div>
@@ -49,16 +65,19 @@
         <select name="serviceddlist">
             <option value="">select service to add...</option>
             {{#each definedServices}}
-                <option value="{{service}}">{{service}}</option>
+                <option value="{{service}}">{{displayName}}</option>
             {{/each}}
         </select>
-        <input name='btAddService' class="btn" type='submit' value='add' disabled='disabled' data-transition='fade'
+        <input id="btAddService" name='btAddService' class="btn" type='submit' value='add' disabled='disabled'
+               data-transition='fade'
                data-theme='c'>
     </div>
     <div class="form-group">
-        <input name='btSaveDeviceConfig' class="btn btn-active" type='submit' value='save' data-transition='fade'
+        <input id="btSaveDeviceConfig" name='btSaveDeviceConfig' class="btn btn-active" type='submit' value='save'
+               data-transition='fade'
                data-theme='c'>
-        <input name='btCancelDeviceConfig' class="btn btn-danger" type='submit' value='cancel' data-transition='fade'
+        <input id='btCancelDeviceConfig' name='btCancelDeviceConfig' class="btn btn-danger" type='submit' value='cancel'
+               data-transition='fade'
                data-theme='c'>
     </div>
 </form>

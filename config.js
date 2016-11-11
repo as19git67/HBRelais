@@ -1,16 +1,26 @@
 var nconf = require('nconf');
-var Service = require('hap-nodejs').Service;
+var CharacteristicIdentify = require('./Characteristic.Identify');
 var CharacteristicManufacturer = require('./Characteristic.Manufacturer');
 var CharacteristicModel = require('./Characteristic.Model');
 var CharacteristicName = require('./Characteristic.Name');
 var CharacteristicSerialNumber = require('./Characteristic.SerialNumber');
+var CharacteristicOn = require('./Characteristic.On');
+var CharacteristicBrightness = require('./Characteristic.Brightness');
+var CharacteristicSaturation = require('./Characteristic.Saturation');
+var CharacteristicHue = require('./Characteristic.Hue');
 var CharacteristicTotalMoveTime = require('./Characteristic.TotalMoveTime');
 var CharacteristicSecurePosition = require('./Characteristic.SecurePosition');
+var CharacteristicCurrentPosition = require('./Characteristic.CurrentPosition');
+var CharacteristicTargetPosition = require('./Characteristic.TargetPosition');
 var CharacteristicAlarms = require('./Characteristic.Alarms');
 var CharacteristicFrostProtectionThresholdTemperature = require('./Characteristic.FrostProtectionThresholdTemperature');
 var CharacteristicFrostProtectionThresholdTemperatureHysteresis = require('./Characteristic.FrostProtectionThresholdTemperatureHysteresis');
 var CharacteristicWindProtectionThresholdSpeed = require('./Characteristic.WindProtectionThresholdSpeed');
 var CharacteristicWindProtectionThresholdSpeedHysteresis = require('./Characteristic.WindProtectionThresholdSpeedHysteresis');
+var ServiceAccessoryInformation = require('./Service.AccessoryInformation');
+var ServiceLightbulb = require('./Service.Lightbulb.js');
+var ServiceAlarm = require('./Service.Alarm');
+var ServiceWindowCovering = require('./Service.WindowCovering');
 
 nconf.argv().env().file({file: 'config.json'});
 
@@ -18,6 +28,7 @@ nconf.defaults({
     definitions: {
         inputs: 0,
         outputs: 32,
+        uuid: '3D604641-6AD8-41E4-A5AF-8FBABAD7F48C',
         services: {
             'Service.AccessoryInformation': {
                 characteristics: [
@@ -25,13 +36,11 @@ nconf.defaults({
                 ],
                 minInstances: 1,
                 maxInstances: 1
-            }
-            ,
+            },
             'Service.Lightbulb': {
-                characteristics: ['Characteristic.Name', 'Characteristic.On', 'Characteristic.Brightness'],
+                characteristics: ['Characteristic.On', 'Characteristic.Name'],
                 outputsNeeded: 1
-            }
-            ,
+            },
             'Service.Alarm': {  // needs address to listen for weather data
                 characteristics: [
                     'Characteristic.Name',
@@ -42,8 +51,7 @@ nconf.defaults({
                     'Characteristic.WindProtectionThresholdSpeedHysteresis' // deactivate alarm when windspeed falls below MaximalWindspeed - MaximalWindspeedHysteresis or windspeed = 0
                 ],
                 outputsNeeded: 0
-            }
-            ,
+            },
             'Service.WindowCovering': {
                 characteristics: [
                     'Characteristic.Name',  // static type
@@ -65,17 +73,15 @@ nconf.defaults({
         services: [
             {
                 service: 'Service.AccessoryInformation',
-                iid: '65DE79BC-9D74-4381-AD94-284557029A0A',
                 values: {
+                    'Characteristic.Name': '32 Port Relay Module',
                     'Characteristic.Model': 'Rev-1',
                     'Characteristic.Manufacturer': 'Anton Schegg',
                     'Characteristic.SerialNumber': '3F4896981960'
-                },
-                readonly: true
+                }
             },
             {
                 service: 'Service.Alarm',
-                iid: '5DE67120-50EE-408F-B395-76F09B7FD845',
                 values: {
                     'Characteristic.Name': 'Frostschutz Jalousie',
                     'Characteristic.FrostProtectionThresholdTemperature': 3,    // activate alarm when temperature falls below
@@ -83,18 +89,17 @@ nconf.defaults({
                     'Characteristic.WindProtectionThresholdSpeed': 10,  // activate alarm when windspeed is greater than this value
                     'Characteristic.WindProtectionThresholdSpeedHysteresis': 5 // deactivate alarm when windspeed falls below MaximalWindspeed - MaximalWindspeedHysteresis or windspeed = 0
                 },
-                adresses: ['HB.12', 'CAN.12.1'],
+                addresses: ['HB.12', 'CAN.12.1'],
             },
             {
                 service: 'Service.WindowCovering',
-                iid: '2BA0175E-7630-420A-A77C-CC0FAAFD7999',
                 values: {
                     'Characteristic.Name': 'Jalousie Esszimmer links',
                     'Characteristic.TotalMoveTime': 51000,  // 51 Sec
                     'Characteristic.SecurePosition': 100,   // 100% ist eingefahren
-                    'Characteristic.Alarms': ['Frostschutz Jalousie'],    // todo: reference by id
+                    'Characteristic.Alarms': ['5DE67120-50EE-408F-B395-76F09B7FD845'],
                 },
-                adresses: ['HB.12', 'CAN.12.2']
+                addresses: ['HB.12', 'CAN.12.2']
             }
         ]
     },

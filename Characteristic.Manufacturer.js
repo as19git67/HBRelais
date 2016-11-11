@@ -13,9 +13,10 @@ module.exports = CharacteristicManufacturer = Characteristic.extend({
         }
     },
     {
+        Name: 'Characteristic.Manufacturer',
         displayName: 'Manufacturer',
         UUID: '00000020-0000-1000-8000-0026BB765291'    // use HomeKit UUID
     }
 );
 
-Characteristics.register('Characteristic.Manufacturer', CharacteristicManufacturer);
+Characteristics.register(CharacteristicManufacturer.Name, CharacteristicManufacturer);

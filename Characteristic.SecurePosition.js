@@ -17,9 +17,10 @@ module.exports = CharacteristicSecurePosition = Characteristic.extend({
         }
     },
     {
+        Name: 'Characteristic.SecurePosition',
         displayName: 'Secure Window Cover Position', // 100% is fully opened
         UUID: 'BE4B2623-C9EA-4AE9-85BE-CAB18AF07070'
     }
 );
 
-Characteristics.register('Characteristic.SecurePosition', CharacteristicSecurePosition);
+Characteristics.register(CharacteristicSecurePosition.Name, CharacteristicSecurePosition);

@@ -17,9 +17,10 @@ module.exports = CharacteristicWindProtectionThresholdSpeed = Characteristic.ext
         }
     },
     {
+        Name: 'Characteristic.WindProtectionThresholdSpeed',
         displayName: 'Wind Protection Threshold Speed', // wind speed threshold to move window covering into save pos
         UUID: 'B318891F-3B97-442B-89D7-971E08DC3384'
     }
 );
 
-Characteristics.register('Characteristic.WindProtectionThresholdSpeed', CharacteristicWindProtectionThresholdSpeed);
+Characteristics.register(CharacteristicWindProtectionThresholdSpeed.Name, CharacteristicWindProtectionThresholdSpeed);
