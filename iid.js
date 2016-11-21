@@ -1,3 +1,5 @@
+var uuid = require('uuid');
+
 'use strict';
 
 function iid() {
@@ -10,6 +12,10 @@ iid.getIID = function (accessoryUUID, serviceUUID, characteristicUUID) {
         + '|' + serviceUUID
         + (characteristicUUID ? '|' + characteristicUUID : '');
     return key;
+};
+
+iid.getUUID = function () {
+    return uuid.v4();
 };
 
 module.exports = iid;

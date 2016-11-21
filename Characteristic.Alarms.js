@@ -12,6 +12,28 @@ module.exports = CharacteristicAlarms = Characteristic.extend({
             });
             this.value = this.getDefaultValue();
         },
+        setValue: function (newValue, callback) {
+            if (newValue === undefined || newValue === null) {
+                newValue = this.getDefaultValue();
+            }
+            // no one is listening to the 'set' event, so just assign the value blindly
+            var oldValue = this.value;
+            if (_.isArray(newValue)) {
+                this.value = newValue;
+            } else {
+                if (_.isString(newValue)) {
+                    this.value = newValue.split(',');
+                } else {
+                    throw new Error("Can't set Characteristic.Alarms with non array or non string");
+                }
+            }
+            if (callback) callback();
+
+            // if (oldValue !== newValue)
+            //     this.emit('change', { oldValue:oldValue, newValue:newValue, context:context });
+
+            return this; // for chaining
+        },
         reset: function (alarms) {
             this._alarms = [];
             if (_.isArray) {

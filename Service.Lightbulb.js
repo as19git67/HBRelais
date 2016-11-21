@@ -9,8 +9,8 @@ var CharacteristicSaturation = require('./Characteristic.Saturation');
 
 
 module.exports = ServiceLightbulb = Service.extend({
-        constructor: function (displayName, subtype) {
-            ServiceLightbulb.__super__.constructor.call(this, displayName, subtype);
+        constructor: function (options) {
+            ServiceLightbulb.__super__.constructor.call(this, options);
 
             // Required Characteristics
             this.addCharacteristic(CharacteristicOn);

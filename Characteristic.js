@@ -50,6 +50,8 @@ _.extend(Characteristic.prototype, {
         // no one is listening to the 'get' event, so just return the cached value
         if (callback) {
             callback(null, this.value);
+        } else {
+            return this.value;
         }
     },
 

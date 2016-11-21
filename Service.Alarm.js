@@ -9,9 +9,10 @@ var CharacteristicWindProtectionThresholdSpeedHysteresis = require('./Characteri
 
 
 module.exports = ServiceAlarm = Service.extend({
-        constructor: function (iid) {
-            ServiceAlarm.__super__.constructor.call(this, iid);
+        constructor: function (options) {
+            ServiceAlarm.__super__.constructor.call(this, options);
             // Required Characteristics
+            this.addCharacteristic(CharacteristicName);
             // this.addCharacteristic(CharacteristicCurrentPosition);
             // this.addCharacteristic(CharacteristicTargetPosition);
             // this.addCharacteristic(Characteristic.PositionState);
@@ -21,7 +22,6 @@ module.exports = ServiceAlarm = Service.extend({
             this.addOptionalCharacteristic(CharacteristicFrostProtectionThresholdTemperatureHysteresis);
             this.addOptionalCharacteristic(CharacteristicWindProtectionThresholdSpeed);
             this.addOptionalCharacteristic(CharacteristicWindProtectionThresholdSpeedHysteresis);
-            this.addOptionalCharacteristic(CharacteristicName);
             // this.addOptionalCharacteristic(CharacteristicRainDetected);
         }
     },

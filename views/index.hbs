@@ -1,11 +1,11 @@
 <h1>{{title}}</h1>
-{{#if error}}
+{{#if options.error}}
     <div class="alert alert-danger" role="alert">{{error}}</div>
 {{/if}}
-{{#if saved}}
+{{#if options.saved}}
     <div class="alert alert-success" role="alert">Configuration saved successfully</div>
 {{/if}}
-{{#if nothingChanged}}
+{{#if options.nothingChanged}}
     <div class="alert alert-info" role="alert">Nothing changed. Nothing saved.</div>
 {{/if}}
 <form method="post" class="form-horizontal">
@@ -25,35 +25,49 @@
             {{#each characteristics}}
                 <div class="form-group">
                     {{#if unit}}
-                        <label for="{{name}}" class="col-sm-4 control-label">{{displayName}} ({{unit}}):</label>
+                        <label for="{{cid}}" class="col-sm-4 control-label">{{displayName}} ({{unit}}):</label>
                     {{else}}
-                        <label for="{{name}}" class="col-sm-4 control-label">{{displayName}}:</label>
+                        <label for="{{cid}}" class="col-sm-4 control-label">{{displayName}}:</label>
                     {{/if}}
-                    <div class="col-sm-5">
-                        {{#if readOnly}}
-                            <input type="text" class="form-control" name="{{iid}}"
-                                   placeholder="{{displayName}}"
-                                   value="{{value}}">
-                        {{else}}
-                            <input type="text" class="form-control" name="{{iid}}"
-                                   placeholder="{{displayName}}"
-                                   value="{{value}}">
-                        {{/if}}
-                    </div>
-                    <div class="col-sm-3">
-                        {{#if lookupList}}
-                            <div class="form-group">
-                                <select name="ddl_{{iid}}">
-                                    {{#each lookupList}}
-                                        <option value="{{iid}}">{{displayName}}</option>
+                    <div class="col-sm-8">
+                        {{#if multiselect }}
+                            <input name="{{cid}}" data-UUID="{{iid}}" type="text" class="form-control"
+                                   data-role="tagsinput"/>
+                            <script>
+                                var alarms = new Bloodhound({
+                                    datumTokenizer: function (datum) {
+                                        return Bloodhound.tokenizers.whitespace(datum.displayName);
+                                    },
+                                    queryTokenizer: Bloodhound.tokenizers.whitespace,
+                                    identify: function (obj) {
+                                        return obj.iid;
+                                    },
+                                });
+                                alarms.add({{{lookupListString}}});
+                                var elt = $("input[data-UUID='{{iid}}']");
+                                elt.tagsinput({
+                                    itemValue: 'iid',
+                                    itemText: 'displayName',
+                                    typeaheadjs: {
+                                        name: 'alarms',
+                                        displayKey: 'displayName',
+                                        source: alarms.ttAdapter()
+                                    }
+                                });
+                                    {{#each values}}
+                                    elt.tagsinput('add', {"iid": '{{iid}}', "displayName": "{{displayName}}"});
                                     {{/each}}
-                                </select>
-                                <input id='btAdd_{{iid}}'
-                                       name='btAdd_{{iid}}' class="btn" type='submit'
-                                       value='add'
-                                       data-transition='fade'
-                                       data-theme='c'>
-                            </div>
+                            </script>
+                        {{else}}
+                            {{#if readOnly}}
+                                <input type="text" class="form-control" name="{{cid}}"
+                                       placeholder="{{displayName}}"
+                                       value="{{value}}">
+                            {{else}}
+                                <input type="text" class="form-control" name="{{cid}}"
+                                       placeholder="{{displayName}}"
+                                       value="{{value}}">
+                            {{/if}}
                         {{/if}}
                     </div>
                 </div>
@@ -64,7 +78,7 @@
     <div class="form-group">
         <select name="serviceddlist">
             <option value="">select service to add...</option>
-            {{#each definedServices}}
+            {{#each addableServices}}
                 <option value="{{service}}">{{displayName}}</option>
             {{/each}}
         </select>
