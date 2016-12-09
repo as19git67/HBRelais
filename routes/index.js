@@ -66,6 +66,43 @@ router.post('/', function (req, res, next) {
                     emptyOptionalCharacteristicsById[optionalCharacteristic.iid] = optionalCharacteristic;
                 }
             });
+
+            var hwInputPins = [];
+            if (s.numberOfInputPinsNeeded > 0) {
+                var noInputs = config.get('definitions').inputs;
+                for (var i = 0; i < noInputs; i++) {
+                    var pinChecked = req.body['inputPin_' + i + '_' + s.iid];
+                    if (pinChecked === i.toString()) {
+                        hwInputPins.push(i);
+                        if (hwInputPins.length == s.numberOfInputPinsNeeded) {
+                            break;
+                        }
+                    }
+                }
+            }
+            if (!_.isEqual(s.usedInputPins, hwInputPins)) {
+                s.usedInputPins = hwInputPins;
+                mustSave = true;
+            }
+
+            var hwOutputPins = [];
+            if (s.numberOfOutputPinsNeeded > 0) {
+                var noOutputs = config.get('definitions').outputs;
+                for (var i = 0; i < noOutputs; i++) {
+                    var pinChecked = req.body['outputPin_' + i + '_' + s.iid];
+                    if (pinChecked === i.toString()) {
+                        hwOutputPins.push(i);
+                        if (hwOutputPins.length == s.numberOfOutputPinsNeeded) {
+                            break;
+                        }
+                    }
+                }
+            }
+            if (!_.isEqual(s.usedOutputPins, hwOutputPins)) {
+                s.usedOutputPins = hwOutputPins;
+                mustSave = true;
+            }
+
             var characteristicsToRemove = [];
             _.each(s.characteristics, function (c) {
                 var removeCharacteristic = false;
@@ -187,7 +224,21 @@ router.post('/', function (req, res, next) {
         config.load();  // re-load data
         sendResponse(res);
     } else {
-        sendResponse(res);
+        var serviceToDelete = _.find(parsedConfig, function (configuredService) {
+            return req.body['del_' + configuredService.iid];
+        });
+        if (serviceToDelete) {
+            if (req.body['del_' + serviceToDelete.iid] === 'delete') {
+                var filteredConfig = _.filter(parsedConfig, function (cfgItem) {
+                    return serviceToDelete.iid !== cfgItem.iid;
+                });
+                var dataToSave = prepareDataForSave(filteredConfig);
+                config.set('data', dataToSave);
+                sendResponse(res);
+            }
+        } else {
+            sendResponse(res);
+        }
     }
 
 });
@@ -206,9 +257,13 @@ function parseConfig() {
             var service = new serviceClass({
                 // minInstances: serviceConfiguration.minInstances,
                 // maxInstances: serviceConfiguration.maxInstances,
-                // inputsNeeded: serviceConfiguration.inputsNeeded,
-                // outputsNeeded: serviceConfiguration.outputsNeeded,
+                // numberOfInputPinsNeeded: serviceConfiguration.numberOfInputPinsNeeded,
+                // numberOfOutputPinsNeeded: serviceConfiguration.numberOfOutputPinsNeeded,
                 addresses: serviceConfiguration.addresses,
+                numberOfInputPinsNeeded: serviceConfiguration.numberOfInputPinsNeeded,
+                numberOfOutputPinsNeeded: serviceConfiguration.numberOfOutputPinsNeeded,
+                usedInputPins: serviceConfiguration.usedInputPins,
+                usedOutputPins: serviceConfiguration.usedOutputPins,
             });
             // add defined characteristics
             _.each(serviceConfiguration.values, function (cv, characteristicName) {
@@ -298,14 +353,32 @@ function prepareDataForRender(parsedConfig) {
     var configuredAlarmServices = [];
     var configuredAlarmServicesByIid = {};
     var configuredServicesCounts = {};
+    var noInputs = config.get('definitions').inputs;
+    var noOutputs = config.get('definitions').outputs;
+    var overallUsedInputPins = 0;
+    var overallUsedOutputPins = 0;
+    var usedInputPinsByPinNr = {};
+    var usedOutputPinsByPinNr = {};
     var serviceDefinitions = config.get('definitions').services;
 
-    // search for Alarm Services and store it by id
     _.each(parsedConfig, function (configuredService) {
+        // search for Alarm Services and store it by id
         if (configuredService.constructor.Name === 'Service.Alarm') {
             configuredAlarmServices.push(configuredService);
             configuredAlarmServicesByIid[configuredService.iid] = configuredService;
         }
+
+        // remember used pins for later lookup
+        _.each(configuredService.usedInputPins, function (pinNr) {
+            if (!usedInputPinsByPinNr[pinNr]) {
+                usedInputPinsByPinNr[pinNr] = configuredService.iid;
+            }
+        });
+        _.each(configuredService.usedOutputPins, function (pinNr) {
+            if (!usedOutputPinsByPinNr[pinNr]) {
+                usedOutputPinsByPinNr[pinNr] = configuredService.iid;
+            }
+        });
     });
     var data = _.map(parsedConfig, function (configuredService) {
         if (configuredServicesCounts[configuredService.constructor.Name]) {
@@ -314,6 +387,9 @@ function prepareDataForRender(parsedConfig) {
             configuredServicesCounts[configuredService.constructor.Name] = 1;
         }
 
+        // if (configuredService.numberOfOutputPinsNeeded) {
+        //     overallUsedOutputPins += configuredService.numberOfOutputPinsNeeded;
+        // }
         var o = {};
         o.service = configuredService.constructor.Name;
         var serviceDefinition = serviceDefinitions[o.service];
@@ -323,7 +399,36 @@ function prepareDataForRender(parsedConfig) {
         o.iid = configuredService.iid;
         o.displayName = configuredService.constructor.displayName;
         o.readonly = !!(serviceDefinition.minInstances === 1 && serviceDefinition.maxInstances === 1);
-
+        if (configuredService.numberOfInputPinsNeeded > 0) {
+            o.inputPinStatus = [];
+            for (var i = 0; i < noInputs; i++) {
+                var available = false;
+                if (!usedInputPinsByPinNr[i] || usedInputPinsByPinNr[i] == configuredService.iid) {
+                    available = true;
+                }
+                var used = usedInputPinsByPinNr[i] == configuredService.iid;
+                o.inputPinStatus.push({
+                    nr: i,
+                    available: available,
+                    used: used
+                });
+            }
+        }
+        if (configuredService.numberOfOutputPinsNeeded > 0) {
+            o.outputPinStatus = [];
+            for (var i = 0; i < noOutputs; i++) {
+                var available = false;
+                if (!usedOutputPinsByPinNr[i] || usedOutputPinsByPinNr[i] == configuredService.iid) {
+                    available = true;
+                }
+                var used = usedOutputPinsByPinNr[i] == configuredService.iid;
+                o.outputPinStatus.push({
+                    nr: i,
+                    available: available,
+                    used: used
+                });
+            }
+        }
         var cById = {};
         o.characteristics = _.map(configuredService.characteristics, function (characteristic, idx) {
             var preparedCharacteristic = _prepareCharacteristicForRender(characteristic, configuredAlarmServicesByIid, configuredAlarmServices);
@@ -358,7 +463,12 @@ function prepareDataForRender(parsedConfig) {
         title: 'Device Configuration',
         addableServices: addableServices,
         configuredServices: data,
-        options: {}
+        options: {
+            noInputs: noInputs,
+            overallUsedInputPins: _.size(usedInputPinsByPinNr),
+            noOutputs: noOutputs,
+            overallUsedOutputPins: _.size(usedOutputPinsByPinNr)
+        }
     };
     return renderData;
 }
@@ -412,7 +522,8 @@ function prepareDataForSave(parsedConfig) {
         var s = {
             service: service.constructor.Name,
             uuid: service.iid,
-            values: values
+            values: values,
+            usedOutputPins: service.usedOutputPins
         };
         return s;
     });
@@ -429,7 +540,7 @@ function sendResponse(res, options) {
     var responseData = prepareDataForRender(parsedConfig);
 
     if (options) {
-        responseData.options = options;
+        responseData.options = _.extend(responseData.options, options);
     }
 
     res.render('index', responseData);

@@ -39,7 +39,6 @@ nconf.defaults({
             },
             'Service.Lightbulb': {
                 characteristics: ['Characteristic.On', 'Characteristic.Name'],
-                outputsNeeded: 1
             },
             'Service.Alarm': {  // needs address to listen for weather data
                 characteristics: [
@@ -52,7 +51,6 @@ nconf.defaults({
                 ],
                 minInstances: 0,
                 maxInstances: 2,
-                outputsNeeded: 0
             },
             'Service.WindowCovering': {
                 characteristics: [
@@ -66,8 +64,7 @@ nconf.defaults({
                     'Characteristic.CurrentHorizontalTiltAngle',
                     'Characteristic.SecurePosition',    // Position in % to be secure in strong to weather conditions - static type
                     'Characteristic.Alarms' // list of Service.Alarm objects (at least one active to trigger SecurePosition)
-                ],
-                outputsNeeded: 2
+                ]
             }
         }
     },

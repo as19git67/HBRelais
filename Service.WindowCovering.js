@@ -11,6 +11,15 @@ var CharacteristicAlarms = require('./Characteristic.Alarms');
 
 module.exports = ServiceWindowCovering = Service.extend({
         constructor: function (options) {
+            if (!options) {
+                options = {};
+            }
+            if (!options.numberOfInputPinsNeeded) {
+                options.numberOfInputPinsNeeded = 0;
+            }
+            if (!options.numberOfOutputPinsNeeded) {
+                options.numberOfOutputPinsNeeded = 2;
+            }
             ServiceWindowCovering.__super__.constructor.call(this, options);
             // Required Characteristics
             this.addCharacteristic(CharacteristicTotalMoveTime);

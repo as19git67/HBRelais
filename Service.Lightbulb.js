@@ -10,6 +10,15 @@ var CharacteristicSaturation = require('./Characteristic.Saturation');
 
 module.exports = ServiceLightbulb = Service.extend({
         constructor: function (options) {
+            if (!options) {
+                options = {};
+            }
+            if (!options.numberOfInputPinsNeeded) {
+                options.numberOfInputPinsNeeded = 0;
+            }
+            if (!options.numberOfOutputPinsNeeded) {
+                options.numberOfOutputPinsNeeded = 1;
+            }
             ServiceLightbulb.__super__.constructor.call(this, options);
 
             // Required Characteristics

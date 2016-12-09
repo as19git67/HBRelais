@@ -13,8 +13,10 @@ _.extend(Service.prototype, {
             var options = o || {};
             this.minInstances = options.minInstances;
             this.maxInstances = options.maxInstances;
-            this.inputsNeeded = options.inputsNeeded;
-            this.outputsNeeded = options.outputsNeeded;
+            this.numberOfInputPinsNeeded = options.numberOfInputPinsNeeded;
+            this.numberOfOutputPinsNeeded = options.numberOfOutputPinsNeeded;
+            this.usedInputPins = options.usedInputPins;
+            this.usedOutputPins = options.usedOutputPins;
             this.addresses = options.addresses;
 
             // every service has an optional Characteristic.Name property - we'll set it to our displayName

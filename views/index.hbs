@@ -1,4 +1,5 @@
 <h1>{{title}}</h1>
+<h2>Available Outputs: {{options.noOutputs}}, Used Outputs: {{options.overallUsedOutputPins}}</h2>
 {{#if options.error}}
     <div class="alert alert-danger" role="alert">{{error}}</div>
 {{/if}}
@@ -15,13 +16,55 @@
             <div class="panel-heading hb-service-name">Service {{displayName}}
 
                 {{#if readonly}}
-                    <input class="btn" name='del_{{service}}' type='submit' value='delete' disabled='disabled'
+                    <input class="btn" name='del_{{iid}}' type='submit' value='delete' disabled='disabled'
                            data-transition='fade' data-theme='c'>
                 {{else}}
-                    <input class="btn" name='del_{{service}}' type='submit' value='delete' data-transition='fade'
+                    <input class="btn" name='del_{{iid}}' type='submit' value='delete' data-transition='fade'
                            data-theme='c'>
                 {{/if}}
             </div>
+            {{#if inputPinStatus}}
+                <div class="form-group">
+                    <label class="col-sm-4 control-label">HW Input Pins:</label>
+                    <div class="col-sm-8">
+                        {{#each inputPinStatus}}
+                            {{#if used}}
+                                <span>{{nr}}</span>
+                                <input type="checkbox" name="inputPin_{{nr}}_{{srvObj.iid}}" value="{{nr}}" checked>
+                            {{else}}
+                                <span>{{nr}}</span>
+                                {{#if available}}
+                                    <input type="checkbox" name="inputPin_{{nr}}_{{srvObj.iid}}" value="{{nr}}">
+                                {{else}}
+                                    <input type="checkbox" disabled name="inputPin_{{nr}}_{{srvObj.iid}}"
+                                           value="{{nr}}">
+                                {{/if}}
+                            {{/if}}
+                        {{/each}}
+                    </div>
+                </div>
+            {{/if}}
+            {{#if outputPinStatus}}
+                <div class="form-group">
+                    <label class="col-sm-4 control-label">HW Output Pins:</label>
+                    <div class="col-sm-8">
+                        {{#each outputPinStatus}}
+                            {{#if used}}
+                                <span>{{nr}}</span>
+                                <input type="checkbox" name="outputPin_{{nr}}_{{srvObj.iid}}" value="{{nr}}" checked>
+                            {{else}}
+                                <span>{{nr}}</span>
+                                {{#if available}}
+                                    <input type="checkbox" name="outputPin_{{nr}}_{{srvObj.iid}}" value="{{nr}}">
+                                {{else}}
+                                    <input type="checkbox" disabled name="outputPin_{{nr}}_{{srvObj.iid}}"
+                                           value="{{nr}}">
+                                {{/if}}
+                            {{/if}}
+                        {{/each}}
+                    </div>
+                </div>
+            {{/if}}
             {{#each characteristics}}
                 <div class="form-group">
                     {{#if unit}}
