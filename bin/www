@@ -34,7 +34,6 @@ _.each(parsedConfig, function (s) {
 var port = normalizePort(process.env.PORT || '3011');
 app.set('port', port);
 
-var deviceConfig = nconf.get('deviceConfig');
 
 
 /**
