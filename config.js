@@ -1,4 +1,5 @@
 var nconf = require('nconf');
+var _ = require('underscore');
 var CharacteristicIdentify = require('./Characteristic.Identify');
 var CharacteristicManufacturer = require('./Characteristic.Manufacturer');
 var CharacteristicModel = require('./Characteristic.Model');
@@ -21,8 +22,55 @@ var ServiceAccessoryInformation = require('./Service.AccessoryInformation');
 var ServiceLightbulb = require('./Service.Lightbulb.js');
 var ServiceAlarm = require('./Service.Alarm');
 var ServiceWindowCovering = require('./Service.WindowCovering');
+var Characteristics = require('./Characteristics');
+var Services = require('./Services');
+
+// parse config into service/characteristic instances
+function parseConfig() {
+    var definitions = nconf.get('definitions');
+    var accessoryUuid = definitions.uuid;
+
+    // parse defined services
+    var serviceConfigurations = nconf.get('data').services;
+    var configuredServices = _.map(serviceConfigurations, function (serviceConfiguration) {
+        var serviceClass = Services.byName[serviceConfiguration.service];
+        if (serviceClass) {
+            var service = new serviceClass({
+                // minInstances: serviceConfiguration.minInstances,
+                // maxInstances: serviceConfiguration.maxInstances,
+                // numberOfInputPinsNeeded: serviceConfiguration.numberOfInputPinsNeeded,
+                // numberOfOutputPinsNeeded: serviceConfiguration.numberOfOutputPinsNeeded,
+                addresses: serviceConfiguration.addresses,
+                numberOfInputPinsNeeded: serviceConfiguration.numberOfInputPinsNeeded,
+                numberOfOutputPinsNeeded: serviceConfiguration.numberOfOutputPinsNeeded,
+                usedInputPins: serviceConfiguration.usedInputPins,
+                usedOutputPins: serviceConfiguration.usedOutputPins,
+            });
+            // add defined characteristics
+            _.each(serviceConfiguration.values, function (cv, characteristicName) {
+                var Characteristic = Characteristics.byName[characteristicName];
+                var c = service.getCharacteristic(Characteristic);
+                if (c) {
+                    c.setValue(cv);
+                } else {
+                    throw new Error(characteristicName + ' not valid for service ' + serviceClass.Name);
+                }
+            });
+
+            service._assignIDs(accessoryUuid, serviceConfiguration.uuid);
+
+            return service;
+        } else {
+            throw new Error("Invalid Service specified in configuration: " + serviceConfiguration.service);
+        }
+    });
+
+    return configuredServices;
+}
 
 nconf.argv().env().file({file: 'config.json'});
+
+nconf.parseServiceConfig = parseConfig;
 
 nconf.defaults({
     definitions: {
