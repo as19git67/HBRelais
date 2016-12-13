@@ -1,16 +1,14 @@
 var _ = require('underscore');
 
 
-function Device() {
+function Device(service) {
+    this.service = service;
+    this.addresses = service.addresses;
+    this.usedInputPins = service.usedInputPins;
+    this.usedOutputPins = service.usedOutputPins;
 }
 
 _.extend(Device.prototype, {
-    constructor: function (service) {
-        this.service = service;
-        this.addresses = service.addresses;
-        this.usedInputPins = service.usedInputPins;
-        this.usedOutputPins = service.usedOutputPins;
-        },
         start: function () {
             this.init();
         },

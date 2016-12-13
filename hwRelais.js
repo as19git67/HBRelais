@@ -1,7 +1,7 @@
 var _ = require('underscore');
-var Device = require('device');
 var moment = require('moment');
 var config = require('./config');
+var Device = require('./device');
 
 module.exports = HwLightbulb = Device.extend({
     init: function () {
@@ -31,6 +31,10 @@ module.exports = HwLightbulb = Device.extend({
                     s = true;
                 }
             }, 1000);
+
+        },
+    handleMulticastMessage: function (hbMessage) {
+
 
         }
     }
