@@ -5,10 +5,11 @@ function Device() {
 }
 
 _.extend(Device.prototype, {
-        constructor: function (o) {
-            this.addresses = options.addresses;
-            this.usedInputPins = o.usedInputPins;
-            this.usedOutputPins = o.usedOutputPins;
+    constructor: function (service) {
+        this.service = service;
+        this.addresses = service.addresses;
+        this.usedInputPins = service.usedInputPins;
+        this.usedOutputPins = service.usedOutputPins;
         },
         start: function () {
             this.init();

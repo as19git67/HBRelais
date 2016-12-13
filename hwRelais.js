@@ -5,6 +5,8 @@ var config = require('./config');
 
 module.exports = HwLightbulb = Device.extend({
     init: function () {
+        var name = this.service.getCharacteristic(CharacteristicName).getValue();
+        console.log(name + " is using output pins ", this.usedOutputPins);
 
         var MCP23017 = require('node-mcp23017');
             var mcp = new MCP23017({
