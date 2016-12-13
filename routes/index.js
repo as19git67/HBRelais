@@ -38,8 +38,8 @@ lastCid = 0;
 
 /* GET home page. */
 router.get('/', function (req, res, next) {
-    var config = config.parseServiceConfig();
-    var responseData = prepareDataForRender(config);
+    var parsedConfig = config.parseServiceConfig();
+    var responseData = prepareDataForRender(parsedConfig);
 
     res.render('index', responseData);
 });
